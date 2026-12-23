@@ -1,0 +1,10 @@
+#!/bin/sh
+# The container already runs as root; the vendor client sometimes calls
+# sudo, so just strip its options and run the command directly.
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -*) shift ;;
+        *) break ;;
+    esac
+done
+exec "$@"

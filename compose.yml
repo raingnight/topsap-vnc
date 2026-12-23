@@ -1,0 +1,39 @@
+services:
+  topsap:
+    build:
+      context: .
+      args:
+        # Set APT_MIRROR=mirrors.aliyun.com in .env for faster apt in China.
+        APT_MIRROR: ${APT_MIRROR:-}
+    image: topsap-vnc:latest
+    container_name: topsap-vnc
+    restart: unless-stopped
+    devices:
+      - /dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    # Both ports bind to host loopback only. If the container runs on a
+    # server, reach them through an SSH tunnel instead of exposing them:
+    #   ssh -L 5901:127.0.0.1:5901 -L 1080:127.0.0.1:1080 user@server
+    ports:
+      - "127.0.0.1:5901:5901"   # VNC desktop (login GUI)
+      - "127.0.0.1:1080:1080"   # SOCKS5 (after VPN login)
+    env_file:
+      - .env
+    environment:
+      # VNC_GEOMETRY: "1280x800"
+      VPN_MTU: "1300"
+    volumes:
+      # GUI profile (remembered server address etc.) and vendor config
+      - topsap-home:/root
+      - topsap-sslvpn:/opt/sslvpn
+      # Stable machine identity. TopSAP reads product_uuid as the device
+      # ID; without this the container inherits the host's, and logging in
+      # from several machines can get the account flagged/disabled.
+      # Generate the file once with ./setup.sh and keep it.
+      - ./product_uuid:/sys/class/dmi/id/product_uuid:ro
+    shm_size: "512mb"
+
+volumes:
+  topsap-home:
+  topsap-sslvpn:

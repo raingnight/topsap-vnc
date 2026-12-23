@@ -1,0 +1,4 @@
+#!/bin/sh
+# Minimal desktop for the VNC session: flwm window manager.
+# (stalonetray is not in Debian bookworm; the client window stays visible.)
+exec flwm
